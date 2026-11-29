@@ -1,0 +1,127 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+
+const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login.vue'),
+    meta: { guest: true },
+  },
+  {
+    path: '/privacy',
+    name: 'PrivacyPolicy',
+    component: () => import('@/pages/privacy/PrivacyPolicy.vue'),
+  },
+  {
+    path: '/',
+    name: 'Layout',
+    component: () => import('@/components/layout/AppLayout.vue'),
+    redirect: '/dashboard',
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: 'dashboard',
+        name: 'Dashboard',
+        component: () => import('@/views/Dashboard.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'drug-catalog',
+        name: 'DrugCatalog',
+        component: () => import('@/views/DrugCatalog.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'pharmacist', 'nda_officer'] },
+      },
+      {
+        path: 'drug-registration',
+        name: 'DrugRegistration',
+        component: () => import('@/views/DrugRegistration.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'governance',
+        name: 'Governance',
+        component: () => import('@/views/Governance.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'personal-subscriptions',
+        name: 'PersonalSubscriptions',
+        component: () => import('@/views/PersonalSubscriptions.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'finance_officer'] },
+      },
+      {
+        path: 'tenants',
+        name: 'Tenants',
+        component: () => import('@/views/Tenants.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'users',
+        name: 'Users',
+        component: () => import('@/views/Users.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'audit',
+        name: 'Audit',
+        component: () => import('@/views/Audit.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'telemetry',
+        name: 'Telemetry',
+        component: () => import('@/views/Telemetry.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'university_staff'] },
+      },
+      {
+        path: 'assessment',
+        name: 'AssessmentDashboard',
+        component: () => import('@/views/AssessmentDashboard.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'instructor', 'university_staff'] },
+      },
+      {
+        path: 'technique-monitor',
+        name: 'TechniqueMonitor',
+        component: () => import('@/views/TechniqueMonitor.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'instructor', 'university_staff'] },
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    redirect: '/dashboard',
+  },
+];
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition;
+    }
+    return { top: 0 };
+  },
+});
+
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore();
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
+  const isGuest = to.matched.some((record) => record.meta.guest);
+  const requiredRoles = to.matched.flatMap((record) => record.meta.roles || []);
+  const hasRole = !requiredRoles.length || requiredRoles.includes(authStore.user?.role);
+
+  if (requiresAuth && !authStore.isAuthenticated) {
+    next({ name: 'Login', query: { redirect: to.fullPath } });
+  } else if (requiresAuth && !hasRole) {
+    next({ name: 'Dashboard' });
+  } else if (isGuest && authStore.isAuthenticated) {
+    next({ name: 'Dashboard' });
+  } else {
+    next();
+  }
+});
+
+export default router;

@@ -1,0 +1,2 @@
+import{l as s}from"./network-df3cvimZ.js";const r="http://localhost:3000";let o=null;function c(){if(!o){const t=localStorage.getItem("access_token");o=s(r,{auth:{token:t},transports:["polling","websocket"]}),o.on("connect",()=>{console.log("Socket connected")}),o.on("disconnect",()=>{console.log("Socket disconnected")}),o.on("connect_error",n=>{console.error("Socket connection error:",n.message)})}return o}function a(t,n){const e=c();e&&e.on(t,n)}function k(t,n){const e=c();e&&e.off(t,n)}export{k as a,c as g,a as o};
+//# sourceMappingURL=socket-D9tsIuui.js.map
