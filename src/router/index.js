@@ -24,7 +24,7 @@ const routes = [
         path: 'dashboard',
         name: 'Dashboard',
         component: () => import('@/views/Dashboard.vue'),
-        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'finance_officer'] },
       },
       {
         path: 'drug-catalog',
@@ -108,8 +108,6 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
-  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
-  const isGuest = to.matched.some((record) => record.meta.guest);
   const requiredRoles = to.matched.flatMap((record) => record.meta.roles || []);
   const hasRole = !requiredRoles.length || requiredRoles.includes(authStore.user?.role);
 
@@ -117,7 +115,7 @@ router.beforeEach((to, from, next) => {
     next({ name: 'Login', query: { redirect: to.fullPath } });
   } else if (requiresAuth && !hasRole) {
     next({ name: 'Dashboard' });
-  } else if (isGuest && authStore.isAuthenticated) {
+  } else if (to.matched.some((record) => record.meta.guest) && authStore.isAuthenticated) {
     next({ name: 'Dashboard' });
   } else {
     next();
