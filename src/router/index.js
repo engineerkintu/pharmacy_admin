@@ -3,7 +3,7 @@ import { useAuthStore } from '@/stores/auth';
 
 const routes = [
   {
-    path: '/login',
+    path: '/',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
     meta: { guest: true },
@@ -14,7 +14,7 @@ const routes = [
     component: () => import('@/pages/privacy/PrivacyPolicy.vue'),
   },
   {
-    path: '/',
+    path: '/hhh',
     name: 'Layout',
     component: () => import('@/components/layout/AppLayout.vue'),
     redirect: '/dashboard',
@@ -108,6 +108,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
+  const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const requiredRoles = to.matched.flatMap((record) => record.meta.roles || []);
   const hasRole = !requiredRoles.length || requiredRoles.includes(authStore.user?.role);
 

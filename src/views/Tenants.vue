@@ -13,6 +13,7 @@
       :columns="tenantColumns"
       :data="tenants"
       :pagination="pagination"
+      :loading="isLoading"
       @page-change="onPageChange"
       #actions="{ row }">
       <div class="flex gap-2">
@@ -39,6 +40,7 @@ import DataTable from '@/components/common/DataTable.vue';
 import { api } from '@/services/api';
 
 const tenants = ref([]);
+const isLoading = ref(false);
 const pagination = ref({ page: 1, limit: 20, total: 0, totalPages: 0 });
 
 const tenantColumns = [
@@ -55,6 +57,7 @@ onMounted(() => {
 });
 
 async function fetchTenants() {
+  isLoading.value = true;
   try {
     const response = await api.get('/tenants', {
       params: { page: pagination.value.page, limit: pagination.value.limit },
@@ -63,6 +66,8 @@ async function fetchTenants() {
     pagination.value = response.data.data.meta;
   } catch (err) {
     console.error('Failed to fetch tenants', err);
+  } finally {
+    isLoading.value = false;
   }
 }
 

@@ -13,6 +13,7 @@
       :columns="auditColumns"
       :data="logs"
       :pagination="pagination"
+      :loading="isLoading"
       @page-change="onPageChange"
     />
   </div>
@@ -24,6 +25,7 @@ import DataTable from '@/components/common/DataTable.vue';
 import { api } from '@/services/api';
 
 const logs = ref([]);
+const isLoading = ref(false);
 const pagination = ref({ page: 1, limit: 50, total: 0, totalPages: 0 });
 
 const auditColumns = [
@@ -39,6 +41,7 @@ onMounted(() => {
 });
 
 async function fetchLogs() {
+  isLoading.value = true;
   try {
     const response = await api.get('/audit/logs', {
       params: { page: pagination.value.page, limit: pagination.value.limit },
@@ -47,6 +50,8 @@ async function fetchLogs() {
     pagination.value = response.data.data.meta;
   } catch (err) {
     console.error('Failed to fetch audit logs', err);
+  } finally {
+    isLoading.value = false;
   }
 }
 

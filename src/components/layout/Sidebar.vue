@@ -1,50 +1,118 @@
 <template>
-  <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 hidden md:block">
-    <div class="p-6 border-b border-slate-100">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-admin-primary rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-md">
-          PX
-        </div>
-        <div>
-          <span class="font-bold text-slate-900 text-sm block">PharmExcel</span>
-          <span class="text-[10px] uppercase tracking-wide text-slate-400">Platform staff console</span>
-        </div>
+  <div v-if="mobileOpen" class="admin-sidebar-backdrop" @click="$emit('close-mobile')" />
+  <aside
+    class="admin-sidebar"
+    :class="{
+      'admin-sidebar-collapsed': collapsed,
+      'admin-sidebar-mobile-open': mobileOpen,
+    }"
+    aria-label="Administration navigation"
+  >
+    <div class="admin-sidebar-brand">
+      <RouterLink to="/hhh/dashboard" class="admin-brand-mark" aria-label="PharmExcel dashboard">
+        PX
+      </RouterLink>
+      <div v-if="!collapsed" class="min-w-0">
+        <span class="block truncate text-sm font-semibold text-slate-900">PharmExcel</span>
+        <span class="block truncate text-[11px] text-slate-500">Administration</span>
       </div>
-    </div>
-    <nav class="p-4 space-y-1">
-      <a
-        v-for="item in navItems"
-        :key="item.path"
-        :href="item.path"
-        class="sidebar-item"
-        :class="{ 'sidebar-item-active': isActive(item.path) }"
+      <button
+        class="admin-icon-button ml-auto hidden lg:inline-flex"
+        type="button"
+        :aria-label="collapsed ? 'Expand navigation' : 'Collapse navigation'"
+        @click="$emit('toggle-collapse')"
       >
-        <span>{{ item.icon }}</span>
-        <span>{{ item.label }}</span>
-      </a>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+      <button
+        class="admin-icon-button ml-auto lg:hidden"
+        type="button"
+        aria-label="Close navigation"
+        @click="$emit('close-mobile')"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="admin-nav" aria-label="Main navigation">
+      <section v-for="group in navGroups" :key="group.label" class="admin-nav-group">
+        <h2 v-if="!collapsed" class="admin-nav-heading">{{ group.label }}</h2>
+        <RouterLink
+          v-for="item in group.items"
+          :key="item.path"
+          :to="item.path"
+          class="admin-nav-item"
+          :class="{ 'admin-nav-item-active': isActive(item.path) }"
+          :aria-label="collapsed ? item.label : undefined"
+          :title="collapsed ? item.label : undefined"
+          @click="$emit('close-mobile')"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+            <path :d="item.icon" />
+          </svg>
+          <span v-if="!collapsed" class="truncate">{{ item.label }}</span>
+        </RouterLink>
+      </section>
     </nav>
+
+    <div v-if="!collapsed" class="admin-sidebar-footer">
+      <span class="admin-status-dot" />
+      <span>Secure admin workspace</span>
+    </div>
   </aside>
 </template>
 
 <script setup>
-import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+
+defineProps({
+  collapsed: { type: Boolean, default: false },
+  mobileOpen: { type: Boolean, default: false },
+});
+
+defineEmits(['toggle-collapse', 'close-mobile']);
 
 const route = useRoute();
 
-const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: '🏠' },
-  { path: '/tenants', label: 'Tenants', icon: '🏢' },
-  { path: '/drug-catalog', label: 'National drug catalog', icon: '💊' },
-  { path: '/users', label: 'Users', icon: '👥' },
-  { path: '/audit', label: 'Audit Log', icon: '📋' },
-  // { path: '/telemetry', label: 'Telemetry', icon: '📡' },
-  // { path: '/assessment', label: 'Assessment', icon: '🧭' },
-  // { path: '/technique-monitor', label: 'Technique monitor', icon: '💉' },
-  { path: '/governance', label: 'Clinical governance', icon: '⚖️' },
-  { path: '/personal-subscriptions', label: 'Personal subscriptions', icon: '👤' },
-  { path: '/privacy', label: 'Privacy policy', icon: '🔐' },
+const navGroups = [
+  {
+    label: 'Management',
+    items: [
+      { path: '/hhh/dashboard', label: 'Overview', icon: 'M3 10.5L12 3l9 7.5M5.25 9v10.5h13.5V9M9 19.5v-6h6v6' },
+      { path: '/hhh/tenants', label: 'Organizations', icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4' },
+      { path: '/hhh/users', label: 'Users & access', icon: 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3h5m-2.5-2.5v5' },
+    ],
+  },
+  {
+    label: 'Catalog & formulary',
+    items: [
+      { path: '/hhh/drug-catalog', label: 'Drug catalog', icon: 'M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M12 6v5m-2.5-2.5h5' },
+      { path: '/hhh/drug-registration', label: 'Drug registration', icon: 'M12 3v18m9-9H3m16.36-6.36L4.64 18.36m14.72 0L4.64 5.64' },
+    ],
+  },
+  {
+    label: 'Compliance & audit',
+    items: [
+      { path: '/hhh/governance', label: 'Clinical governance', icon: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zm-4-11l2.5 2.5L16 8' },
+      { path: '/hhh/audit', label: 'Audit trail', icon: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01' },
+    ],
+  },
+  {
+    label: 'System settings',
+    items: [
+      { path: '/hhh/telemetry', label: 'System telemetry', icon: 'M3 12h4l3-9 4 18 3-9h4' },
+      { path: '/hhh/assessment', label: 'Assessment', icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11' },
+      { path: '/hhh/technique-monitor', label: 'Technique monitor', icon: 'M7 3h10v4H7zM5 7h14v14H5zM9 11h6m-6 4h6' },
+      { path: '/hhh/personal-subscriptions', label: 'Subscriptions', icon: 'M4 7h16M4 12h16M4 17h16M7 4v3m10-3v3m-10 5v3m10-3v3m-10 2v3m10-3v3' },
+    ],
+  },
 ];
 
-const isActive = (path) => route.path === path;
+function isActive(path) {
+  return route.path === path || route.path.startsWith(`${path}/`);
+}
 </script>

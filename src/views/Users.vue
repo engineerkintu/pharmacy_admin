@@ -13,6 +13,7 @@
       :columns="userColumns"
       :data="users"
       :pagination="pagination"
+      :loading="isLoading"
       @page-change="onPageChange"
       #actions="{ row }">
       <div class="flex gap-2">
@@ -33,6 +34,7 @@ import DataTable from '@/components/common/DataTable.vue';
 import { api } from '@/services/api';
 
 const users = ref([]);
+const isLoading = ref(false);
 const pagination = ref({ page: 1, limit: 20, total: 0, totalPages: 0 });
 
 const userColumns = [
@@ -48,6 +50,7 @@ onMounted(() => {
 });
 
 async function fetchUsers() {
+  isLoading.value = true;
   try {
     const response = await api.get('/users', {
       params: { page: pagination.value.page, limit: pagination.value.limit },
@@ -56,6 +59,8 @@ async function fetchUsers() {
     pagination.value = response.data.data.meta;
   } catch (err) {
     console.error('Failed to fetch users', err);
+  } finally {
+    isLoading.value = false;
   }
 }
 

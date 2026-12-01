@@ -1,44 +1,45 @@
 <template>
-  <div
-    v-if="isOpen"
-    class="fixed inset-0 z-50 flex items-center justify-center"
-  >
-    <div
-      class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <button
+      class="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-[2px]"
+      type="button"
+      aria-label="Close dialog"
       @click="$emit('close')"
     />
-    <div
-      class="relative bg-white rounded-2xl shadow-admin overflow-hidden w-full max-w-lg mx-4 transform transition-all"
-      :class="{ 'scale-95 opacity-0': !isOpen, 'scale-100 opacity-100': isOpen }"
+    <section
+      class="relative flex max-h-[min(90vh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="title"
     >
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">{{ title }}</h3>
+      <header class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <h2 class="text-base font-semibold text-slate-900">{{ title }}</h2>
         <button
+          type="button"
+          class="admin-icon-button"
+          aria-label="Close dialog"
           @click="$emit('close')"
-          class="text-slate-400 hover:text-slate-600 transition-colors"
         >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
-      </div>
-      <div class="px-6 py-4">
+      </header>
+      <div class="overflow-y-auto px-5 py-5">
         <slot />
       </div>
-      <div v-if="$slots.footer" class="px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+      <footer v-if="$slots.footer" class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
         <slot name="footer" />
-      </div>
-    </div>
+      </footer>
+    </section>
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue';
-
 defineProps({
   isOpen: { type: Boolean, default: false },
-  title: { type: String, default: 'Modal' },
+  title: { type: String, default: 'Dialog' },
 });
 
-const isOpen = computed(() => props.isOpen);
+defineEmits(['close']);
 </script>
