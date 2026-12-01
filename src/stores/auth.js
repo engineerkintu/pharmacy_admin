@@ -3,7 +3,14 @@ import { ref, computed } from 'vue';
 import { api } from '@/services/api';
 
 export const useAuthStore = defineStore('auth', () => {
-  const user = ref(null);
+  let parsedUser = null;
+  try {
+    const storedUser = localStorage.getItem('user');
+    parsedUser = storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    localStorage.removeItem('user');
+  }
+  const user = ref(parsedUser);
   const token = ref(localStorage.getItem('access_token') || null);
   const isLoading = ref(false);
   const error = ref(null);

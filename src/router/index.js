@@ -14,10 +14,10 @@ const routes = [
     component: () => import('@/pages/privacy/PrivacyPolicy.vue'),
   },
   {
-    path: '/hhh',
+    path: '/admin',
     name: 'Layout',
     component: () => import('@/components/layout/AppLayout.vue'),
-    redirect: '/dashboard',
+    redirect: '/admin/dashboard',
     meta: { requiresAuth: true },
     children: [
       {
@@ -91,7 +91,7 @@ const routes = [
   {
     path: '/:pathMatch(.*)*',
     name: 'NotFound',
-    redirect: '/dashboard',
+    redirect: '/admin/dashboard',
   },
 ];
 

@@ -1,16 +1,17 @@
 import { io } from 'socket.io-client';
 
-const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3000';
+const WS_URL = import.meta.env.VITE_WS_URL || undefined;
 
 let socketInstance = null;
 
 export function getSocket() {
   if (!socketInstance) {
     const token = localStorage.getItem('access_token');
-    socketInstance = io(WS_URL, {
+    const options = {
       auth: { token },
       transports: ['polling', 'websocket'],
-    });
+    };
+    socketInstance = WS_URL ? io(WS_URL, options) : io(options);
 
     socketInstance.on('connect', () => {
       console.log('Socket connected');

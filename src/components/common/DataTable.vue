@@ -72,6 +72,8 @@
             v-else
             :key="row.id"
             class="transition-colors hover:bg-slate-50/80"
+            :class="rowClickable ? 'cursor-pointer' : ''"
+            @click="onRowClick($event, row)"
           >
             <td
               v-for="column in columns"
@@ -162,9 +164,10 @@ const props = defineProps({
   data: { type: Array, required: true },
   pagination: { type: Object, default: null },
   loading: { type: Boolean, default: false },
+  rowClickable: { type: Boolean, default: false },
 });
 
-defineEmits(['page-change']);
+const emit = defineEmits(['page-change', 'row-click']);
 
 const searchQuery = ref('');
 const sortKey = ref('');
@@ -232,6 +235,13 @@ function statusTone(value) {
   if (/pending|review|warning|shortage/.test(status)) return 'bg-amber-50 text-amber-900';
   if (/suspend|inactive|recalled|discontinued|failed|blocked/.test(status)) return 'bg-rose-50 text-rose-800';
   return 'bg-slate-100 text-slate-700';
+}
+
+function onRowClick(event, row) {
+  if (!props.rowClickable) return;
+  const el = event.target;
+  if (el.closest('button, a, input, select, textarea, [role="button"]')) return;
+  emit('row-click', row);
 }
 </script>
 

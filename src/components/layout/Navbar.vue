@@ -139,17 +139,17 @@ const initials = computed(() => {
 });
 
 const routePaths = {
-  Dashboard: '/hhh/dashboard',
-  DrugCatalog: '/hhh/drug-catalog',
-  DrugRegistration: '/hhh/drug-registration',
-  Governance: '/hhh/governance',
-  PersonalSubscriptions: '/hhh/personal-subscriptions',
-  Tenants: '/hhh/tenants',
-  Users: '/hhh/users',
-  Audit: '/hhh/audit',
-  Telemetry: '/hhh/telemetry',
-  AssessmentDashboard: '/hhh/assessment',
-  TechniqueMonitor: '/hhh/technique-monitor',
+  Dashboard: '/admin/dashboard',
+  DrugCatalog: '/admin/drug-catalog',
+  DrugRegistration: '/admin/drug-registration',
+  Governance: '/admin/governance',
+  PersonalSubscriptions: '/admin/personal-subscriptions',
+  Tenants: '/admin/tenants',
+  Users: '/admin/users',
+  Audit: '/admin/audit',
+  Telemetry: '/admin/telemetry',
+  AssessmentDashboard: '/admin/assessment',
+  TechniqueMonitor: '/admin/technique-monitor',
 };
 
 const links = Object.entries(routeNames).map(([name, label]) => ({

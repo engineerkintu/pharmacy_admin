@@ -75,7 +75,7 @@ async function handleSubmit() {
   error.value = null;
   try {
     await authStore.login(form.value);
-    router.push('/hhh/dashboard');
+    router.push('/admin/dashboard');
   } catch (err) {
     error.value = authStore.error;
   } finally {
