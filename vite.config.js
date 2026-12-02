@@ -26,6 +26,11 @@ export default defineConfig({
         secure: false,
         ws: true,
       },
+      '/public': {
+        target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3600',
+        changeOrigin: true,
+        secure: false,
+      },
       '/socket.io': {
         target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3600',
         changeOrigin: true,
