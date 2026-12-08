@@ -90,8 +90,9 @@ const navGroups = [
   {
     label: 'Catalog & formulary',
     items: [
-      { path: '/admin/drug-catalog', label: 'Drug catalog', icon: 'M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M12 6v5m-2.5-2.5h5' },
-      { path: '/admin/drug-registration', label: 'Drug registration', icon: 'M12 3v18m9-9H3m16.36-6.36L4.64 18.36m14.72 0L4.64 5.64' },
+      { path: '/drug-catalog', label: 'Drug catalog', icon: 'M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 014 16.5v-11zM4 16.5A2.5 2.5 0 016.5 14H20M12 6v5m-2.5-2.5h5' },
+      { path: '/catalog/register', label: 'Register NDA drug', icon: 'M12 3v18m9-9H3m16.36-6.36L4.64 18.36m14.72 0L4.64 5.64' },
+      { path: '/admin/governance', label: 'Licensing queue', icon: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zm-4-11l2.5 2.5L16 8' },
     ],
   },
   {

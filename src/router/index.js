@@ -1,6 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 
+const CATALOG_READ_ROLES = ['super_admin', 'admin', 'pharmacist', 'nda_officer', 'nda_reviewer'];
+const CATALOG_ADMIN_ROLES = ['super_admin', 'admin'];
+const CATALOG_REVIEW_ROLES = [...CATALOG_ADMIN_ROLES, 'nda_reviewer'];
+
 const routes = [
   {
     path: '/',
@@ -12,6 +16,15 @@ const routes = [
     path: '/privacy',
     name: 'PrivacyPolicy',
     component: () => import('@/pages/privacy/PrivacyPolicy.vue'),
+  },
+  {
+    path: '/catalog/register',
+    name: 'CatalogRegister',
+    component: () => import('@/components/layout/AppLayout.vue'),
+    meta: { requiresAuth: true, roles: CATALOG_REVIEW_ROLES },
+    children: [
+      { path: '', name: 'CatalogRegisterContent', component: () => import('@/views/DrugRegistration.vue') },
+    ],
   },
   {
     path: '/admin',
@@ -30,13 +43,21 @@ const routes = [
         path: 'drug-catalog',
         name: 'DrugCatalog',
         component: () => import('@/views/DrugCatalog.vue'),
-        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'pharmacist', 'nda_officer'] },
+        alias: ['/drug-catalog'],
+        meta: { requiresAuth: true, roles: CATALOG_READ_ROLES },
       },
       {
         path: 'drug-registration',
         name: 'DrugRegistration',
         component: () => import('@/views/DrugRegistration.vue'),
-        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+        alias: ['catalog/register'],
+        meta: { requiresAuth: true, roles: CATALOG_REVIEW_ROLES },
+      },
+      {
+        path: 'catalog/register',
+        name: 'CatalogRegisterAdmin',
+        component: () => import('@/views/DrugRegistration.vue'),
+        meta: { requiresAuth: true, roles: CATALOG_REVIEW_ROLES },
       },
       {
         path: 'governance',

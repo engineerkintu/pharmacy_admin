@@ -8,6 +8,8 @@
           <p class="mt-1 text-sm text-slate-500">Browse, review, and manage Uganda NDA-approved medications.</p>
         </div>
         <div class="flex items-center gap-3">
+          <RouterLink v-if="canEdit" to="/catalog/register" class="btn-admin-primary">Register Drug</RouterLink>
+          <button v-if="canEdit" type="button" class="btn-admin-secondary" @click="openRegistrationEditor()">Slide-Over Editor</button>
           <div class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm shadow-sm">
             <span class="font-semibold text-slate-900">{{ filteredDrugs.length }}</span>
             <span class="text-slate-500"> drugs</span>
@@ -51,6 +53,7 @@
 
           <div class="mt-5 flex gap-2 border-t border-slate-100 pt-4">
             <button class="flex-1 rounded-lg bg-admin-primary px-3 py-2 text-sm font-medium text-white transition hover:bg-admin-primaryHover" @click="viewDetails(drug)">View details</button>
+            <button v-if="canEdit" type="button" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="openRegistrationEditor(drug)">Edit</button>
             <button v-if="drug.is_active && canReview" class="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50" @click="markDiscontinued(drug)">Discontinue</button>
           </div>
         </article>
@@ -61,23 +64,26 @@
         <p class="mt-1 text-sm text-slate-500">Try a different search term or import registry data.</p>
       </div>
 
+      <CatalogLicensingQueue v-if="canAdminLicense || isNdaReviewer" :can-admin-license="canAdminLicense && !isNdaReviewer" :read-only="isNdaReviewer" @approved="fetchDrugs(searchQuery)" />
+
       <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="font-semibold text-slate-900">Catalog source notice</h2>
         <p class="mt-2 text-sm text-slate-500">{{ sourceNotice }}</p>
+        <p class="mt-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs font-semibold leading-5 text-blue-950"><strong>Mandatory regulatory attribution:</strong> Uganda National Drug Authority (NDA) Registry &amp; Pharmacopeial Source Attribution · official NDA product records · UNBS · official pharmacopeial sources (USP / BP / Ph. Int. where cited) · manufacturer product information · pharmacist-reviewed regulatory updates. Verify current registration + printed label before clinical use.</p>
         <div class="mt-4 flex flex-wrap gap-2">
           <button class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="downloadCatalog('json')">Export JSON</button>
           <button class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="downloadCatalog('csv')">Export CSV</button>
+          <button v-if="canEdit" class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="bulkModalOpen = true">CSV / JSON Bulk Import &amp; Export</button>
         </div>
       </section>
 
-      <section v-if="canEdit" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h2 class="font-semibold text-slate-900">NDA registry import</h2>
-        <p class="mt-1 text-sm text-slate-500">Paste an official JSON array or CSV export. Include source metadata for auditability.</p>
-        <textarea v-model="importContent" class="mt-3 min-h-32 w-full rounded-xl border border-slate-200 p-3 font-mono text-xs outline-none focus:border-admin-primary focus:ring-2 focus:ring-admin-primary/15" placeholder='[{"generic_name":"Amoxicillin","brand_name":"Amoxil"}]'></textarea>
-        <div class="mt-3 grid gap-3 md:grid-cols-3"><input v-model="importSourceName" class="rounded-lg border border-slate-200 p-2.5 text-sm" placeholder="Source name" /><input v-model="importSourceUrl" class="rounded-lg border border-slate-200 p-2.5 text-sm" placeholder="Source URL" /><input v-model="importVersion" class="rounded-lg border border-slate-200 p-2.5 text-sm" placeholder="Registry version" /></div>
-        <button class="mt-3 rounded-lg bg-admin-primary px-4 py-2 text-sm font-medium text-white hover:bg-admin-primaryHover disabled:opacity-50" :disabled="importing" @click="importCatalog">{{ importing ? 'Importing…' : 'Import registry data' }}</button>
-        <p v-if="importMessage" class="mt-2 text-sm text-emerald-700">{{ importMessage }}</p>
-      </section>
+      <section v-if="canEdit && !isNdaReviewer" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="font-semibold text-slate-900">Recent registration status</h2><p class="mt-1 text-xs text-slate-500">Newly uploaded drug packaging photos, videos, and clinical rules remain <b>Pending Pharmacist Admin Licensing &amp; Approval</b>; only Pharmacist Admin can activate.</p></section>
+
+      <!-- Bulk Regulatory Sync modal -->
+      <div v-if="bulkModalOpen && canEdit && !isNdaReviewer" class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 p-4" @click.self="bulkModalOpen = false"><section class="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-2xl" role="dialog" aria-modal="true" aria-label="CSV JSON Bulk Import Export Modal"><header class="sticky top-0 flex items-center justify-between border-b bg-white px-5 py-4"><div><h2 class="font-bold">Bulk Regulatory Sync · CSV / JSON</h2><p class="text-xs text-slate-500">Sync official Uganda NDA drug lists · source metadata · rule version v2026.1</p></div><button type="button" class="admin-icon-button" @click="bulkModalOpen = false">×</button></header><div class="space-y-4 p-5"><div class="flex flex-wrap gap-2"><button class="btn-admin-secondary" @click="downloadCatalog('json')">Export JSON</button><button class="btn-admin-secondary" @click="downloadCatalog('csv')">Export CSV</button><label class="btn-admin-secondary cursor-pointer">Choose CSV / JSON file<input type="file" accept=".csv,.json,text/csv,application/json" class="hidden" @change="loadBulkFile" /></label></div><label class="block text-xs font-semibold">Format<select v-model="bulkFormat" class="input-admin mt-1"><option value="csv">CSV</option><option value="json">JSON</option></select></label><textarea v-model="importContent" class="min-h-48 w-full rounded-xl border p-3 font-mono text-xs" placeholder='CSV or JSON array / { "records": [...] }'></textarea><div class="grid gap-3 md:grid-cols-3"><input v-model="importSourceName" class="rounded-lg border p-2.5 text-sm" placeholder="Source name" /><input v-model="importSourceUrl" class="rounded-lg border p-2.5 text-sm" placeholder="Source URL" /><input v-model="importVersion" class="rounded-lg border p-2.5 text-sm" placeholder="Registry version v2026.1" /></div><p v-if="error" class="rounded-lg bg-red-50 p-3 text-xs text-red-800">{{ error }}</p><p v-if="importMessage" class="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-800">{{ importMessage }}</p></div><footer class="sticky bottom-0 flex justify-end gap-2 border-t bg-white p-4"><button class="btn-admin-secondary" @click="bulkModalOpen = false">Close</button><button class="btn-admin-primary" :disabled="importing || !importContent.trim()" @click="importCatalog">{{ importing ? 'Syncing…' : 'Import CSV / JSON + Sync' }}</button></footer></section></div>
+
+      <!-- Four-tier registration + slide-over editor -->
+      <DrugRegistrationWizardDrawer :open="registrationDrawerOpen" :mode="registrationMode" :editing-drug="editingDrug" :read-only="isNdaReviewer || !canEdit" @close="closeRegistrationDrawer" @saved="onRegistrationSaved" />
     </div>
 
     <div v-if="selectedDrug" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" @click.self="selectedDrug = null">
@@ -129,6 +135,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { api } from '@/services/api';
+import CatalogLicensingQueue from '@/components/catalog/CatalogLicensingQueue.vue';
+import DrugRegistrationWizardDrawer from '@/components/catalog/DrugRegistrationWizardDrawer.vue';
 
 const searchQuery = ref('');
 const error = ref(null);
@@ -142,9 +150,16 @@ const importSourceUrl = ref('');
 const importVersion = ref('');
 const importMessage = ref('');
 const importing = ref(false);
-const role = JSON.parse(localStorage.getItem('user') || '{}').role;
+const bulkModalOpen = ref(false); const bulkFormat = ref('csv');
+const registrationDrawerOpen = ref(false); const registrationMode = ref('create'); const editingDrug = ref(null);
+const storedUser = JSON.parse(localStorage.getItem('user') || '{}'); const role = storedUser.role || 'student';
 const canEdit = ['admin', 'super_admin'].includes(role);
 const canReview = canEdit || role === 'pharmacist';
+const canAdminLicense = canEdit; // Pharmacist Admin: admin + super_admin only
+const isNdaReviewer = role === 'nda_reviewer'; // NDA Office Default Account read-only
+const isStudent = role === 'student';
+const canMutate = canEdit && !isNdaReviewer;
+void isStudent; void canMutate;
 
 const filteredDrugs = computed(() => {
   if (!searchQuery.value) return drugs.value;
@@ -187,7 +202,7 @@ onMounted(() => { fetchDrugs(''); });
 const downloadCatalog = async (format) => {
   try {
     const response = await api.get(`/drug-catalog/export?format=${format}`);
-    const body = format === 'csv' ? response.data.content : JSON.stringify(response.data, null, 2);
+    const body = format === 'csv' ? (response.data.content ?? '') : JSON.stringify(response.data.records ?? response.data, null, 2);
     const blob = new Blob([body], { type: format === 'csv' ? 'text/csv' : 'application/json' });
     const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `uganda-national-drug-catalog.${format}`; link.click(); URL.revokeObjectURL(url);
   } catch (err) { error.value = err.response?.data?.message || 'Failed to export catalog'; }
@@ -196,13 +211,18 @@ const downloadCatalog = async (format) => {
 const importCatalog = async () => {
   importing.value = true; importMessage.value = ''; error.value = null;
   try {
-    const isCsv = importContent.value.trim().split('\n')[0].includes(',') && !importContent.value.trim().startsWith('[');
-    const response = await api.post('/drug-catalog/import', { format: isCsv ? 'csv' : 'json', content: isCsv ? importContent.value : undefined, records: isCsv ? undefined : JSON.parse(importContent.value), sourceName: importSourceName.value, sourceUrl: importSourceUrl.value, registryVersion: importVersion.value });
-    importMessage.value = `Imported ${response.data.imported} records (${response.data.created} created, ${response.data.updated} updated).`;
-    importContent.value = ''; await fetchDrugs(searchQuery.value);
-  } catch (err) { error.value = err.response?.data?.message || 'Failed to import registry data'; }
+    const trimmed = importContent.value.trim(); const firstLine = trimmed.split('\n')[0] || ''; const autoCsv = firstLine.includes(',') && !trimmed.startsWith('[') && !trimmed.startsWith('{'); const isCsv = bulkFormat.value === 'csv' || autoCsv;
+    let records; if (!isCsv) { const parsed = JSON.parse(trimmed); records = Array.isArray(parsed) ? parsed : (parsed.records ?? parsed.drugs ?? parsed.data ?? []); }
+    const response = await api.post('/drug-catalog/import', { format: isCsv ? 'csv' : 'json', content: isCsv ? importContent.value : undefined, records: isCsv ? undefined : records, sourceName: importSourceName.value || 'Uganda National Drug Authority (NDA) Registry', sourceUrl: importSourceUrl.value, registryVersion: importVersion.value || 'v2026.1' });
+    importMessage.value = `Imported ${response.data.imported} records (${response.data.created} created, ${response.data.updated} updated); rule version v2026.1.`;
+    importContent.value = ''; await fetchDrugs(searchQuery.value); bulkModalOpen.value = false;
+  } catch (err) { error.value = err.response?.data?.message || err.message || 'Failed to import CSV / JSON registry data'; }
   finally { importing.value = false; }
 };
+const loadBulkFile = async (event) => { const file = event.target.files?.[0]; if (!file) return; importContent.value = await file.text(); bulkFormat.value = file.name.toLowerCase().endsWith('.json') ? 'json' : 'csv'; };
+function openRegistrationEditor(drug = null) { editingDrug.value = drug; registrationMode.value = drug ? 'edit' : 'create'; registrationDrawerOpen.value = true; }
+function closeRegistrationDrawer() { registrationDrawerOpen.value = false; editingDrug.value = null; }
+async function onRegistrationSaved() { registrationDrawerOpen.value = false; await fetchDrugs(searchQuery.value); }
 
 const viewDetails = (drug) => { selectedDrug.value = drug; };
 
