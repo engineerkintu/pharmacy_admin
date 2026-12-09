@@ -55,6 +55,12 @@
       <p class="mt-6 text-center text-xs text-slate-500">
         Authorized PharmExcel administrators only
       </p>
+      <p class="mt-2 text-center text-xs text-slate-500">
+        By signing in you agree to the
+        <RouterLink to="/privacy-policy" class="font-medium text-teal-700 underline hover:text-teal-800">Privacy Policy</RouterLink>
+        and the
+        <RouterLink to="/uganda-dpa-2021" class="font-medium text-teal-700 underline hover:text-teal-800">Uganda Data Protection and Privacy Act (2021) notice</RouterLink>.
+      </p>
     </div>
   </div>
 </template>

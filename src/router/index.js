@@ -16,6 +16,7 @@ const routes = [
     path: '/privacy',
     name: 'PrivacyPolicy',
     component: () => import('@/pages/privacy/PrivacyPolicy.vue'),
+    alias: ['/privacy-policy', '/uganda-dpa-2021'],
   },
   {
     path: '/catalog/register',
@@ -75,6 +76,12 @@ const routes = [
         path: 'tenants',
         name: 'Tenants',
         component: () => import('@/views/Tenants.vue'),
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
+      },
+      {
+        path: 'institutions',
+        name: 'Institutions',
+        component: () => import('@/views/Institutions.vue'),
         meta: { requiresAuth: true, roles: ['super_admin', 'admin'] },
       },
       {

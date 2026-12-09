@@ -84,6 +84,7 @@ const navGroups = [
     items: [
       { path: '/admin/dashboard', label: 'Overview', icon: 'M3 10.5L12 3l9 7.5M5.25 9v10.5h13.5V9M9 19.5v-6h6v6' },
       { path: '/admin/tenants', label: 'Organizations', icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4' },
+      { path: '/admin/institutions', label: 'Institutions', icon: 'M4 21V5a2 2 0 012-2h8a2 2 0 012 2v16M8 7h4M8 11h4M8 15h4M16 9h2a2 2 0 012 2v10M18 13h.01M18 17h.01' },
       { path: '/admin/users', label: 'Users & access', icon: 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3h5m-2.5-2.5v5' },
     ],
   },

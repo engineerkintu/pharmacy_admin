@@ -19,6 +19,16 @@
           </transition>
         </router-view>
       </main>
+      <footer class="border-t border-slate-200 bg-white px-4 py-4 sm:px-6">
+        <div class="mx-auto flex max-w-7xl flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {{ new Date().getFullYear() }} PharmExcel Global. Academic data processed under the Uganda Data Protection and Privacy Act (2021).</p>
+          <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Legal">
+            <RouterLink to="/privacy-policy" class="font-medium text-slate-600 hover:text-teal-700 hover:underline">Privacy Policy</RouterLink>
+            <RouterLink to="/uganda-dpa-2021" class="font-medium text-slate-600 hover:text-teal-700 hover:underline">Uganda DPA 2021</RouterLink>
+            <a href="mailto:privacy@pharmexcelglobal.com" class="font-medium text-slate-600 hover:text-teal-700 hover:underline">Privacy contact</a>
+          </nav>
+        </div>
+      </footer>
     </div>
   </div>
 </template>

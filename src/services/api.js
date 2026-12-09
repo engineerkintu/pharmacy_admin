@@ -12,6 +12,17 @@ const api = axios.create({
   timeout: 30000,
 });
 
+export function downloadInstitutionDataExport(institutionId) {
+  return api.post(`/institutions/${institutionId}/data-export`, {}, { responseType: 'blob' });
+}
+
+export function getInstitutionDataExportHistory(institutionId, config = {}) {
+  return api.get(`/institutions/${institutionId}/data-export/history`, {
+    params: { limit: 6, ...(config.params || {}) },
+    ...config,
+  });
+}
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token');
   if (token) {
