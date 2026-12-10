@@ -30,10 +30,15 @@
         <kbd>⌘ K</kbd>
       </button>
 
-      <div class="admin-connection" :class="connected ? 'is-connected' : 'is-disconnected'">
-        <span class="admin-status-dot" />
-        <span>{{ connected ? 'Live' : 'Offline' }}</span>
-      </div>
+      <span class="admin-role-pill">
+        <span class="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
+        {{ clearanceLabel }}
+      </span>
+
+      <span class="admin-health-badge" :class="connected ? 'is-online' : 'is-offline'">
+        <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+        {{ connected ? 'Live system health' : 'Reconnecting' }}
+      </span>
 
       <div class="admin-profile">
         <div class="admin-avatar">{{ initials }}</div>
@@ -129,6 +134,22 @@ const routeNames = {
 };
 
 const pageTitle = computed(() => routeNames[route.name] || 'Workspace');
+const clearanceLabel = computed(() => {
+  const role = props.user?.role;
+  return {
+    super_admin: 'Super Admin',
+    admin: 'Admin',
+    nda_reviewer: 'NDA Reviewer',
+    nda_officer: 'NDA Reviewer',
+    pharmacist: 'Pharmacist Admin',
+    finance_officer: 'Finance Officer',
+    accounts_manager: 'Accounts Manager',
+    institution_admin: 'Institution Admin',
+    university_staff: 'Institution Admin',
+    instructor: 'Instructor',
+    student: 'Student',
+  }[role] || (role ? role.replaceAll('_', ' ') : 'Administrator');
+});
 const fullName = computed(() => {
   const name = [props.user?.firstName, props.user?.lastName].filter(Boolean).join(' ');
   return name || 'Administrator';

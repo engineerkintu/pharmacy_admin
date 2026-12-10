@@ -29,6 +29,7 @@
           </nav>
         </div>
       </footer>
+      <ToastHost />
     </div>
   </div>
 </template>
@@ -39,6 +40,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
 import Sidebar from './Sidebar.vue';
 import Navbar from './Navbar.vue';
+import ToastHost from '@/components/common/ToastHost.vue';
 
 const authStore = useAuthStore();
 const router = useRouter();

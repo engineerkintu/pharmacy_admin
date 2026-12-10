@@ -37,11 +37,13 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { api } from '@/services/api';
+import { useToast } from '@/composables/useToast';
+const { toast } = useToast();
 const catalog = ref({ clinicalRules: [], licensedMedia: [], shortages: [] }); const loading = ref(false); const message = ref(''); const error = ref('');
 const shortage = ref({ catalogItemId: '', status: 'shortage', notes: '' }); const media = ref({ mediaId: '', licenseReference: '', expiresAt: '', notes: '' });
 const load = async () => { try { catalog.value = (await api.get('/governance/catalog')).data; } catch (err) { error.value = err.response?.data?.message || 'Unable to load governance state'; } };
-const saveShortage = async () => { loading.value = true; error.value = ''; message.value = ''; try { await api.post('/governance/catalog/shortages', shortage.value); message.value = 'Catalogue status curated.'; shortage.value = { catalogItemId: '', status: 'shortage', notes: '' }; await load(); } catch (err) { error.value = err.response?.data?.message || 'Unable to curate status'; } finally { loading.value = false; } };
-const licenseMedia = async () => { loading.value = true; error.value = ''; message.value = ''; try { await api.post(`/drug-catalog/packaging/${media.value.mediaId}/license`, { reference: media.value.licenseReference, sourceAttribution: media.value.notes }); message.value = 'Packaging media licensed.'; media.value = { mediaId: '', licenseReference: '', expiresAt: '', notes: '' }; await load(); } catch (err) { error.value = err.response?.data?.message || 'Unable to license media'; } finally { loading.value = false; } };
+const saveShortage = async () => { loading.value = true; error.value = ''; message.value = ''; try { await api.post('/governance/catalog/shortages', shortage.value); message.value = 'Catalogue status curated.'; toast('Catalogue status curated.'); shortage.value = { catalogItemId: '', status: 'shortage', notes: '' }; await load(); } catch (err) { error.value = err.response?.data?.message || 'Unable to curate status'; toast(error.value, 'error'); } finally { loading.value = false; } };
+const licenseMedia = async () => { loading.value = true; error.value = ''; message.value = ''; try { await api.post(`/drug-catalog/packaging/${media.value.mediaId}/license`, { reference: media.value.licenseReference, sourceAttribution: media.value.notes }); message.value = 'Packaging media licensed.'; toast('Packaging media licensed.'); media.value = { mediaId: '', licenseReference: '', expiresAt: '', notes: '' }; await load(); } catch (err) { error.value = err.response?.data?.message || 'Unable to license media'; toast(error.value, 'error'); } finally { loading.value = false; } };
 onMounted(load);
 </script>
 

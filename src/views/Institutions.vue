@@ -188,8 +188,10 @@ import {
   downloadInstitutionDataExport,
   getInstitutionDataExportHistory,
 } from '@/services/api';
+import { useToast } from '@/composables/useToast';
 
 const authStore = useAuthStore();
+const { toast } = useToast();
 const isSuperAdmin = computed(() => authStore.user?.role === 'super_admin');
 const canExport = computed(() => isSuperAdmin.value);
 
@@ -328,12 +330,14 @@ async function downloadExport() {
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+    toast('Uganda DPA 2021 institution export downloaded.');
     await loadHistory();
   } catch (requestError) {
     error.value =
       requestError?.response?.data?.error?.message ||
       requestError?.response?.data?.message ||
       'The data export could not be generated.';
+    toast(error.value, 'error');
   } finally {
     downloading.value = false;
   }
@@ -345,12 +349,14 @@ async function archiveInstitution() {
   try {
     await api.post(`/institutions/${selected.value.id}/archive`);
     selected.value = { ...selected.value, is_data_archived: true, isDataArchived: true };
+    toast('Institution archived. Six-month retention window continues.');
     await fetchInstitutions();
   } catch (requestError) {
     error.value =
       requestError?.response?.data?.error?.message ||
       requestError?.response?.data?.message ||
       'The institution could not be archived.';
+    toast(error.value, 'error');
   } finally {
     archiving.value = false;
   }
@@ -362,12 +368,14 @@ async function restoreInstitution() {
   try {
     await api.post(`/institutions/${selected.value.id}/restore`);
     selected.value = { ...selected.value, is_data_archived: false, isDataArchived: false };
+    toast('Institution data restored from the archive.');
     await fetchInstitutions();
   } catch (requestError) {
     error.value =
       requestError?.response?.data?.error?.message ||
       requestError?.response?.data?.message ||
       'The institution could not be restored.';
+    toast(error.value, 'error');
   } finally {
     archiving.value = false;
   }

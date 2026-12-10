@@ -1,151 +1,243 @@
 <template>
-  <div class="space-y-6">
-    <div>
-      <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 mb-2">Dashboard</h1>
-      <p class="text-slate-500 text-sm leading-relaxed">
-        Overview of pharmacy operations and system health
-      </p>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="card-admin p-6 flex flex-col h-full">
-        <div class="flex items-center gap-3 mb-4">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-admin-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
+  <div class="mx-auto max-w-7xl space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-[10px] font-black uppercase tracking-[0.22em] text-teal-700">Executive operations</p>
+        <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">Operations overview</h1>
+        <p class="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+          Platform governance, finance verification, tenant provisioning and NDA regulatory queues in one console.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-800">Uganda DPA 2021</span>
+        <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-amber-800">NDA registry governance</span>
+        <span class="rounded-full border border-slate-200 bg-white px-2.5 py-1">Rule version v2026.1</span>
+      </div>
+    </header>
+
+    <p v-if="error" role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800">
+      {{ error }}
+    </p>
+
+    <!-- KPI summary -->
+    <section aria-label="Key performance indicators" class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <button
+        v-for="kpi in kpis"
+        :key="kpi.label"
+        type="button"
+        class="admin-kpi-card group"
+        @click="router.push(kpi.to)"
+      >
+        <span class="flex items-start justify-between gap-2">
+          <span>
+            <span class="block text-[9px] font-black uppercase tracking-[0.14em] text-slate-400">{{ kpi.label }}</span>
+            <span v-if="isLoading" class="admin-skeleton mt-2 block h-8 w-16" />
+            <span v-else class="admin-kpi-value mt-1 block">{{ kpi.value }}</span>
+          </span>
+          <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" :class="kpi.accent" aria-hidden="true">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path :d="kpi.icon" />
             </svg>
-          </div>
+          </span>
+        </span>
+        <span class="mt-2 flex items-center justify-between text-[10px] font-semibold text-slate-500">
+          <span>{{ kpi.detail }}</span>
+          <span class="text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-teal-700" aria-hidden="true">→</span>
+        </span>
+      </button>
+    </section>
+
+    <!-- Priority queues -->
+    <section aria-label="Priority queues" class="grid gap-4 xl:grid-cols-2">
+      <article class="admin-queue-card">
+        <header class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
-            <p class="text-sm font-medium uppercase tracking-wider text-slate-400">Total Tenants</p>
-            <p class="text-2xl font-bold text-slate-900 mt-0.5">{{ stats.totalTenants }}</p>
+            <p class="text-[9px] font-black uppercase tracking-[0.16em] text-amber-700">Finance verification</p>
+            <h2 class="mt-1 text-base font-bold text-slate-900">Payments awaiting verification</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Bank slips and mobile money confirmations · UGX + 18% VAT</p>
           </div>
-        </div>
-        <div class="mt-auto">
-          <button class="w-full px-4 py-2 rounded-lg bg-admin-primary text-white text-sm font-medium hover:bg-admin-primaryHover transition-colors" @click="router.push('/admin/tenants')">View All Tenants</button>
-        </div>
-      </div>
-      <div class="card-admin p-6 flex flex-col h-full">
-        <div class="flex items-center gap-3 mb-4">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
+          <span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[9px] font-black text-amber-800">ACTION REQUIRED</span>
+        </header>
+        <div class="space-y-4 px-5 py-4">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2">
+              <p class="admin-kpi-value !text-xl">{{ stats.pendingVerifications }}</p>
+              <p class="mt-1 text-[9px] font-bold uppercase tracking-wide text-slate-400">Pending</p>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50 px-2 py-2">
+              <p class="admin-kpi-value !text-xl !text-amber-800">{{ queues.partialPayments }}</p>
+              <p class="mt-1 text-[9px] font-bold uppercase tracking-wide text-amber-700">Partial ≥40%</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2">
+              <p class="admin-kpi-value !text-xl !text-emerald-800">{{ queues.fullPayments }}</p>
+              <p class="mt-1 text-[9px] font-bold uppercase tracking-wide text-emerald-700">Full paid</p>
+            </div>
           </div>
+
           <div>
-            <p class="text-sm font-medium uppercase tracking-wider text-slate-400">Total Users</p>
-            <p class="text-2xl font-bold text-slate-900 mt-0.5">{{ stats.totalUsers }}</p>
+            <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+              <span>Partial vs full settlement</span>
+              <span class="tabular-nums">{{ partialPercent }}% partial</span>
+            </div>
+            <div class="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-200" aria-hidden="true">
+              <div class="h-full rounded-full bg-gradient-to-r from-amber-500 to-emerald-500" :style="{ width: `${partialPercent}%` }" />
+            </div>
+            <p class="mt-1 text-[10px] text-slate-500">
+              Outstanding institutional balance
+              <strong class="tabular-nums text-slate-800">{{ formatUgx(queues.outstandingBalance) }}</strong>
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-admin-primary !py-2 !text-xs" @click="router.push('/admin/institutions')">
+              Open finance queue
+            </button>
+            <button type="button" class="btn-admin-secondary !py-2 !text-xs" @click="router.push('/admin/personal-subscriptions')">
+              Personal billing · {{ queues.pendingPersonalPayments }} pending
+            </button>
           </div>
         </div>
-        <div class="mt-auto">
-          <button class="w-full px-4 py-2 rounded-lg bg-slate-100 text-slate-900 text-sm font-medium hover:bg-slate-200 transition-colors" @click="router.push('/admin/users')">View All Users</button>
-        </div>
-      </div>
-      <div class="card-admin p-6 flex flex-col h-full">
-        <div class="flex items-center gap-3 mb-4">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-admin-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
-          </div>
+      </article>
+
+      <article class="admin-queue-card">
+        <header class="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div>
-            <p class="text-sm font-medium uppercase tracking-wider text-slate-400">Active Users</p>
-            <p class="text-2xl font-bold text-slate-900 mt-0.5">{{ stats.activeUsers }}</p>
+            <p class="text-[9px] font-black uppercase tracking-[0.16em] text-indigo-700">Pharmacist governance</p>
+            <h2 class="mt-1 text-base font-bold text-slate-900">NDA media &amp; clinical rule approvals</h2>
+            <p class="mt-0.5 text-xs text-slate-500">5-angle box crops, counseling videos and clinical rule sign-off</p>
+          </div>
+          <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[9px] font-black text-indigo-800">NDA ALIGNED</span>
+        </header>
+        <div class="space-y-4 px-5 py-4">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 px-2 py-2">
+              <p class="admin-kpi-value !text-xl">{{ queues.mediaRuleApprovals }}</p>
+              <p class="mt-1 text-[9px] font-bold uppercase tracking-wide text-slate-400">Queue total</p>
+            </div>
+            <div class="rounded-xl border border-indigo-200 bg-indigo-50 px-2 py-2">
+              <p class="admin-kpi-value !text-xl !text-indigo-800">{{ queues.licensedMedia }}</p>
+              <p class="mt-1 text-[9px] font-bold uppercase tracking-wide text-indigo-700">Media items</p>
+            </div>
+            <div class="rounded-xl border border-teal-200 bg-teal-50 px-2 py-2">
+              <p class="admin-kpi-value !text-xl !text-teal-800">{{ queues.clinicalRules }}</p>
+              <p class="mt-1 text-[9px] font-bold uppercase tracking-wide text-teal-700">Clinical rules</p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[10px] leading-4 text-slate-600">
+            Five-angle box media, pill close-ups and counseling videos must be licensed before a catalog item is
+            released. NDA reviewers have read-only clearance; Pharmacist Admins approve clinical rules.
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-admin-primary !py-2 !text-xs" @click="router.push('/admin/governance')">
+              Open governance queue
+            </button>
+            <button type="button" class="btn-admin-secondary !py-2 !text-xs" @click="router.push('/drug-catalog')">
+              NDA drug registry
+            </button>
           </div>
         </div>
-        <div class="mt-auto">
-          <button class="w-full px-4 py-2 rounded-lg bg-slate-100 text-slate-900 text-sm font-medium hover:bg-slate-200 transition-colors" @click="router.push('/admin/audit')">View Activity</button>
+      </article>
+    </section>
+
+    <!-- Recent activity -->
+    <section class="admin-queue-card">
+      <header class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Recent platform activity</h2>
+          <p class="mt-0.5 text-xs text-slate-500">Latest entries from the immutable audit trail.</p>
         </div>
-      </div>
-      <div class="card-admin p-6 flex flex-col h-full bg-slate-50">
-        <div class="flex items-center gap-3 mb-4">
-          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0">
-            <svg class="w-5 h-5 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
-          </div>
-          <div>
-            <p class="text-sm font-medium uppercase tracking-wider text-slate-400">Pending Verification</p>
-            <p class="text-2xl font-bold text-slate-900 mt-0.5">{{ stats.pendingVerifications }}</p>
-          </div>
+        <button type="button" class="btn-admin-secondary !py-2 !text-xs" @click="router.push('/admin/audit')">View audit trail</button>
+      </header>
+      <div class="px-5 py-3">
+        <div v-if="isLoading" class="space-y-2">
+          <div v-for="row in 4" :key="row" class="admin-skeleton h-10 w-full" />
         </div>
-        <div class="mt-auto">
-          <button class="w-full px-4 py-2 rounded-lg bg-warning/10 text-warning text-sm font-medium hover:bg-warning/20 transition-colors" @click="router.push('/admin/users')">View Pending</button>
-        </div>
-      </div>
-    </div>
-    <div class="card-admin p-6">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xl font-bold text-slate-900">Recent Activity</h2>
-        <button class="px-4 py-2 rounded-lg bg-admin-primary text-white text-sm font-medium hover:bg-admin-primaryHover transition-colors" @click="router.push('/admin/audit')">View All</button>
-      </div>
-      <div class="space-y-3">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-admin-primary/10">
-            <svg class="w-4 h-4 text-admin-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-slate-900">New tenant registration</p>
-            <p class="text-xs text-slate-400">Just now</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-success/10">
-            <svg class="w-4 h-4 text-success" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-slate-900">User account created</p>
-            <p class="text-xs text-slate-400">2 hours ago</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-warning/10">
-            <svg class="w-4 h-4 text-warning" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-slate-900">Verification pending</p>
-            <p class="text-xs text-slate-400">5 hours ago</p>
-          </div>
-        </div>
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-200">
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6-4h12a2 2 0 002-2v-6a2 2 0 00-2-2H8a2 2 0 00-2 2v6a2 2 0 002 2z"/>
-              <path class="stroke-2" stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M12 5h.01M12 13h.01"/>
-            </svg>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-slate-900">System check completed</p>
-            <p class="text-xs text-slate-400">Yesterday</p>
-          </div>
+        <ul v-else-if="recentActivity.length" class="divide-y divide-slate-100">
+          <li v-for="entry in recentActivity" :key="entry.id" class="flex flex-wrap items-center gap-2 py-2.5 text-xs">
+            <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide text-white">{{ entry.action }}</span>
+            <span class="font-semibold text-slate-700">{{ entry.entityType || 'System' }}</span>
+            <span class="min-w-0 flex-1 truncate font-mono text-[10px] text-slate-400">{{ entry.entityId || entry.ipAddress || '—' }}</span>
+            <span class="tabular-nums text-[10px] text-slate-400">{{ formatTimestamp(entry.createdAt) }}</span>
+          </li>
+        </ul>
+        <div v-else class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+          <p class="text-sm font-semibold text-slate-700">No audit activity available</p>
+          <p class="mt-1 text-xs text-slate-500">Your role may not have access to platform audit logs.</p>
         </div>
       </div>
-    </div>
+    </section>
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useRouter } from 'vue-router';
 import { useDashboardStore } from '@/stores/dashboard';
 
 const router = useRouter();
 const dashboardStore = useDashboardStore();
-const { stats } = storeToRefs(dashboardStore);
+const { stats, queues, recentActivity, isLoading, error } = storeToRefs(dashboardStore);
 
 onMounted(() => {
   dashboardStore.fetchStats();
 });
+
+const kpis = computed(() => [
+  {
+    label: 'Verified Institutions & Subdomains',
+    value: queues.value.institutions,
+    detail: 'Tenant workspaces on *.pharmexcel.global',
+    to: '/admin/institutions',
+    accent: 'bg-indigo-50 text-indigo-700',
+    icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4',
+  },
+  {
+    label: 'Active Personal Subscribers',
+    value: queues.value.activePersonalSubscribers,
+    detail: `${queues.value.personalSubscribers} total personal workspaces`,
+    to: '/admin/personal-subscriptions',
+    accent: 'bg-teal-50 text-teal-700',
+    icon: 'M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm7-3h5m-2.5-2.5v5',
+  },
+  {
+    label: 'Pending UGX Payment Verifications',
+    value: stats.value.pendingVerifications,
+    detail: 'Finance review · UGX + 18% VAT',
+    to: '/admin/institutions',
+    accent: 'bg-amber-50 text-amber-700',
+    icon: 'M4 7h16M4 12h16M4 17h16M7 4v3m10-3v3m-10 5v3m10-3v3m-10 2v3m10-3v3',
+  },
+  {
+    label: 'Pending Media / Rule Approvals',
+    value: queues.value.mediaRuleApprovals,
+    detail: 'Pharmacist governance sign-off queue',
+    to: '/admin/governance',
+    accent: 'bg-violet-50 text-violet-700',
+    icon: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zm-4-11l2.5 2.5L16 8',
+  },
+]);
+
+const partialPercent = computed(() => {
+  const total = queues.value.partialPayments + queues.value.fullPayments;
+  if (!total) return 0;
+  return Math.round((queues.value.partialPayments / total) * 100);
+});
+
+function formatUgx(value) {
+  return new Intl.NumberFormat('en-UG', {
+    style: 'currency',
+    currency: 'UGX',
+    maximumFractionDigits: 0,
+  }).format(Number(value || 0));
+}
+
+function formatTimestamp(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return date.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+}
 </script>

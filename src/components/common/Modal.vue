@@ -1,5 +1,8 @@
 <template>
-  <div v-if="isOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div
+    v-if="isOpen"
+    :class="variant === 'drawer' ? 'admin-slideover-backdrop' : 'fixed inset-0 z-50 flex items-center justify-center p-4'"
+  >
     <button
       class="absolute inset-0 cursor-default bg-slate-950/35 backdrop-blur-[2px]"
       type="button"
@@ -7,7 +10,9 @@
       @click="$emit('close')"
     />
     <section
-      class="relative flex max-h-[min(90vh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl"
+      :class="variant === 'drawer'
+        ? 'admin-slideover'
+        : 'relative flex max-h-[min(90vh,760px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xl'"
       role="dialog"
       aria-modal="true"
       :aria-label="title"
@@ -39,6 +44,7 @@
 defineProps({
   isOpen: { type: Boolean, default: false },
   title: { type: String, default: 'Dialog' },
+  variant: { type: String, default: 'dialog' },
 });
 
 defineEmits(['close']);

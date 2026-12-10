@@ -107,7 +107,9 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { api } from '@/services/api';
+import { useToast } from '@/composables/useToast';
 
+const { toast } = useToast();
 const subscriptions = ref([]);
 const loading = ref(false);
 const expiringId = ref('');
@@ -150,9 +152,11 @@ const expire = async (id) => {
   try {
     await api.post(`/personal-subscriptions/admin/${id}/expire`);
     message.value = 'Personal access expired and the two-month deletion window started.';
+    toast(message.value);
     await load();
   } catch (err) {
     error.value = err.response?.data?.message || err.message || 'Failed to expire subscription';
+    toast(error.value, 'error');
   } finally { expiringId.value = ''; }
 };
 
