@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { useAuthStore } from '@/stores/auth';
+import { isBackOfficeRole } from '@/utils/backOffice';
 
 const CATALOG_READ_ROLES = ['super_admin', 'admin', 'pharmacist', 'nda_officer', 'nda_reviewer'];
 const CATALOG_ADMIN_ROLES = ['super_admin', 'admin'];
@@ -10,6 +11,7 @@ const routes = [
     path: '/',
     name: 'Login',
     component: () => import('@/views/Login.vue'),
+    alias: ['/login'],
     meta: { guest: true },
   },
   {
@@ -38,7 +40,7 @@ const routes = [
         path: 'dashboard',
         name: 'Dashboard',
         component: () => import('@/views/Dashboard.vue'),
-        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'finance_officer'] },
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'finance_officer', 'accounts_manager'] },
       },
       {
         path: 'drug-catalog',
@@ -70,7 +72,7 @@ const routes = [
         path: 'personal-subscriptions',
         name: 'PersonalSubscriptions',
         component: () => import('@/views/PersonalSubscriptions.vue'),
-        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'finance_officer'] },
+        meta: { requiresAuth: true, roles: ['super_admin', 'admin', 'finance_officer', 'accounts_manager'] },
       },
       {
         path: 'tenants',
@@ -134,7 +136,19 @@ const router = createRouter({
   },
 });
 
-router.beforeEach((to, from, next) => {
+function landingForRole(role) {
+  if (['super_admin', 'admin', 'finance_officer', 'accounts_manager'].includes(role)) {
+    return { name: 'Dashboard' };
+  }
+  if (['pharmacist', 'nda_officer', 'nda_reviewer'].includes(role)) {
+    return { name: 'DrugCatalog' };
+  }
+  if (role === 'university_staff') return { name: 'Telemetry' };
+  if (role === 'instructor') return { name: 'AssessmentDashboard' };
+  return null;
+}
+
+router.beforeEach(async (to, from, next) => {
   const authStore = useAuthStore();
   const requiresAuth = to.matched.some((record) => record.meta.requiresAuth);
   const requiredRoles = to.matched.flatMap((record) => record.meta.roles || []);
@@ -142,13 +156,43 @@ router.beforeEach((to, from, next) => {
 
   if (requiresAuth && !authStore.isAuthenticated) {
     next({ name: 'Login', query: { redirect: to.fullPath } });
-  } else if (requiresAuth && !hasRole) {
-    next({ name: 'Dashboard' });
-  } else if (to.matched.some((record) => record.meta.guest) && authStore.isAuthenticated) {
-    next({ name: 'Dashboard' });
-  } else {
-    next();
+    return;
   }
+
+  // Portal-wide isolation: even a valid pharmacy_web JWT for a student,
+  // instructor, institution staff member or personal admin is rejected here.
+  if (requiresAuth && !isBackOfficeRole(authStore.user?.role)) {
+    await authStore.logout();
+    next({ name: 'Login', query: { error: 'unauthorized_portal' } });
+    return;
+  }
+
+  if (requiresAuth && !hasRole) {
+    const landing = landingForRole(authStore.user?.role);
+    if (!landing) {
+      await authStore.logout();
+      next({ name: 'Login' });
+    } else if (landing.name === to.name) {
+      next(false);
+    } else {
+      next(landing);
+    }
+    return;
+  }
+
+  if (to.matched.some((record) => record.meta.guest) && authStore.isAuthenticated) {
+    if (!isBackOfficeRole(authStore.user?.role)) {
+      await authStore.logout();
+      next();
+      return;
+    }
+    const landing = landingForRole(authStore.user?.role);
+    if (landing) next(landing);
+    else next();
+    return;
+  }
+
+  next();
 });
 
 export default router;

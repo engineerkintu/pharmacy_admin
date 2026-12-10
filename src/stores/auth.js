@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { api } from '@/services/api';
+import {
+  BACKOFFICE_ACCESS_DENIED_MESSAGE,
+  isBackOfficeRole,
+} from '@/utils/backOffice';
 
 export const useAuthStore = defineStore('auth', () => {
   let parsedUser = null;
@@ -21,15 +25,31 @@ export const useAuthStore = defineStore('auth', () => {
     isLoading.value = true;
     error.value = null;
     try {
-      const response = await api.post('/auth/login', credentials);
-      const { accessToken } = response.data.data.tokens;
+      const response = await api.post('/auth/admin/login', credentials, {
+        headers: { 'X-Portal-Client': 'pharmacy_admin' },
+      });
+      const payload = response.data.data;
+      const nextUser = payload.user;
+      if (!isBackOfficeRole(nextUser?.role)) {
+        token.value = null;
+        user.value = null;
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('user');
+        error.value = BACKOFFICE_ACCESS_DENIED_MESSAGE;
+        throw new Error(error.value);
+      }
+      const { accessToken } = payload.tokens;
       token.value = accessToken;
-      user.value = response.data.data.user;
+      user.value = nextUser;
       localStorage.setItem('access_token', accessToken);
-      localStorage.setItem('user', JSON.stringify(response.data.data.user));
-      return response.data.data;
+      localStorage.setItem('user', JSON.stringify(nextUser));
+      return payload;
     } catch (err) {
-      error.value = err.response?.data?.error?.message || 'Login failed';
+      if (!error.value) {
+        const raw = err.response?.data?.error?.message ?? err.response?.data?.message;
+        error.value =
+          (typeof raw === 'string' ? raw : raw?.message) || err.message || 'Login failed';
+      }
       throw err;
     } finally {
       isLoading.value = false;

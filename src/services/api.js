@@ -28,6 +28,7 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  config.headers['X-Portal-Client'] = 'pharmacy_admin';
   const correlationId = `req_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
   config.headers['X-Correlation-ID'] = correlationId;
   config.headers['X-Request-ID'] = correlationId;
@@ -40,8 +41,19 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
-      if (window.location.pathname !== '/login') {
+      if (!['/login', '/'].includes(window.location.pathname)) {
         window.location.href = '/login';
+      }
+    }
+    if (error.response?.status === 403) {
+      const payload = error.response?.data;
+      const code = payload?.code ?? payload?.error?.code;
+      if (code === 'BACKOFFICE_PORTAL_ACCESS_DENIED') {
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('user');
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login?error=unauthorized_portal';
+        }
       }
     }
     return Promise.reject(error);
